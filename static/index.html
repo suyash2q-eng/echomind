@@ -934,7 +934,11 @@
                         <select id="stt-lang-select">
                             <option value="en">English (US)</option>
                             <option value="en-in">English (India)</option>
-                            <option value="hi">Hindi</option>
+                            <option value="hi">Hindi (हिन्दी)</option>
+                            <option value="gu">Gujarati (ગુજરાતી)</option>
+                            <option value="te">Telugu (తెలుగు)</option>
+                            <option value="mr">Marathi (मराठी)</option>
+                            <option value="sa">Sanskrit (संस्कृतम्)</option>
                         </select>
                         <div class="border-2 border-dashed rounded-2xl p-12 text-center mb-6 cursor-pointer"
                             id="mic-trigger" onclick="toggleSTT()" style="border-color:var(--border)">
@@ -949,8 +953,37 @@
                             Transcript</label>
                         <textarea id="stt-result-text" placeholder="Your voice will appear here..." readonly
                             rows="8"></textarea>
-                        <button class="secondary-btn w-full" id="copy-stt-btn" onclick="copySTT()"><i
-                                class="far fa-copy"></i> Copy to Clipboard</button>
+                        <div class="flex gap-3 mb-4">
+                            <button class="secondary-btn" id="copy-stt-btn" onclick="copySTT()"><i
+                                    class="far fa-copy"></i> Copy to Clipboard</button>
+                            <button class="secondary-btn" onclick="clearSTT()" style="border-color:var(--border)"><i
+                                    class="fas fa-eraser"></i> Clear Transcript</button>
+                        </div>
+                        <div style="border-top:1px solid var(--border);padding-top:1.25rem;margin-top:.5rem">
+                            <label class="block text-xs font-bold mb-2 uppercase tracking-widest text-[#75797D]">Translate Transcript To</label>
+                            <div class="flex gap-3">
+                                <select id="stt-translate-lang" style="flex:1;margin-bottom:0">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi (हिन्दी)</option>
+                                    <option value="gu">Gujarati (ગુજરાતી)</option>
+                                    <option value="te">Telugu (తెలుగు)</option>
+                                    <option value="mr">Marathi (मराठी)</option>
+                                    <option value="sa">Sanskrit (संस्कृतम्)</option>
+                                    <option value="es">Spanish (Español)</option>
+                                    <option value="fr">French (Français)</option>
+                                    <option value="de">German (Deutsch)</option>
+                                    <option value="ja">Japanese (日本語)</option>
+                                    <option value="ko">Korean (한국어)</option>
+                                    <option value="zh-CN">Chinese (中文)</option>
+                                    <option value="ar">Arabic (العربية)</option>
+                                    <option value="pt">Portuguese (Português)</option>
+                                    <option value="ru">Russian (Русский)</option>
+                                </select>
+                                <button class="primary-btn" onclick="translateSTT()" style="width:auto;padding:.75rem 1.5rem;white-space:nowrap" id="stt-translate-btn"><i class="fas fa-language"></i> Translate</button>
+                            </div>
+                            <textarea id="stt-translated-text" placeholder="Translated text will appear here..." readonly rows="5" style="margin-top:1rem"></textarea>
+                            <button class="secondary-btn" onclick="copyTranslatedSTT()" style="margin-top:.5rem"><i class="far fa-copy"></i> Copy Translation</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1290,6 +1323,35 @@
             const rb = document.getElementById('stt-result-text'); navigator.clipboard.writeText(rb.value);
             const btn = document.getElementById('copy-stt-btn'); const orig = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-check"></i> Copied!'; setTimeout(() => btn.innerHTML = orig, 2000);
+        }
+
+        function clearSTT() {
+            document.getElementById('stt-result-text').value = '';
+            document.getElementById('stt-translated-text').value = '';
+        }
+
+        async function translateSTT() {
+            const text = document.getElementById('stt-result-text').value;
+            if (!text.trim()) { alert('No transcript to translate.'); return; }
+            const targetLang = document.getElementById('stt-translate-lang').value;
+            const btn = document.getElementById('stt-translate-btn');
+            const origHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Translating...'; btn.disabled = true;
+            try {
+                const encoded = encodeURIComponent(text);
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encoded}`;
+                const resp = await fetch(url);
+                const data = await resp.json();
+                const translated = data[0].map(c => c[0]).join('');
+                document.getElementById('stt-translated-text').value = translated;
+            } catch (e) { alert('Translation failed. Check your connection.'); console.error(e); }
+            finally { btn.innerHTML = origHtml; btn.disabled = false; }
+        }
+
+        function copyTranslatedSTT() {
+            const rb = document.getElementById('stt-translated-text');
+            if (!rb.value.trim()) return;
+            navigator.clipboard.writeText(rb.value);
         }
     </script>
 </body>
