@@ -1,4 +1,9 @@
 import os
+
+# Auto-accept Coqui XTTS v2 CPML license (non-commercial)
+# This prevents the interactive prompt from blocking the server
+os.environ["COQUI_TOS_AGREED"] = "1"
+
 import json
 import asyncio
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -9,10 +14,16 @@ import edge_tts
 from vosk import Model, KaldiRecognizer
 import imageio_ffmpeg
 import subprocess
+from fastapi.middleware.cors import CORSMiddleware # New import
+import shutil # New import
 
 app = FastAPI()
 
-# Make sure temp directory exists for TTS audio files
+# Explicitly inject venv/Scripts into PATH so all nested ML packages find ffmpeg automatically
+import sys, os
+os.environ["PATH"] = os.path.dirname(sys.executable) + os.pathsep + os.environ.get("PATH", "")
+
+# Directory for saving generated audio files
 os.makedirs("temp", exist_ok=True)
 
 # Mount static files correctly
@@ -23,6 +34,10 @@ loaded_vosk_models = {}
 BASE_MODEL_DIR = "models"
 
 def get_vosk_model(lang: str):
+    # Support Marathi and Sanskrit by falling back to the related Hindi model
+    if lang in ["mr", "sa"]:
+        lang = "hi"
+
     if lang in loaded_vosk_models:
         return loaded_vosk_models[lang]
     
@@ -92,6 +107,103 @@ async def generate_tts(req: TTSRequest):
 
     return StreamingResponse(iterfile(), media_type="audio/wav")
 
+    return StreamingResponse(iterfile(), media_type="audio/wav")
+
+from fastapi import UploadFile, File, Form, HTTPException
+
+# Global XTTS v2 model instance (loaded once)
+xtts_model = None
+
+# XTTS v2 natively supported language codes
+XTTS_SUPPORTED_LANGS = {
+    "en", "hi", "pt", "fr", "de", "es", "it", "pl", "tr",
+    "ru", "nl", "cs", "ar", "zh-cn", "ja", "ko", "hu"
+}
+
+# Fallback mapping for languages not directly supported by XTTS v2
+XTTS_LANG_FALLBACK = {
+    "gu": "hi",     # Gujarati → Hindi (closest)
+    "te": "hi",     # Telugu → Hindi
+    "mr": "hi",     # Marathi → Hindi
+    "sa": "hi",     # Sanskrit → Hindi
+    "en-in": "en",  # English India → English
+}
+
+def get_xtts_lang(lang: str) -> str:
+    """Resolve language code to one XTTS v2 supports."""
+    lang = lang.strip().lower()
+    if lang in XTTS_SUPPORTED_LANGS:
+        return lang
+    return XTTS_LANG_FALLBACK.get(lang, "en")
+
+def get_xtts_model():
+    global xtts_model
+    if xtts_model is None:
+        import torch
+        from TTS.api import TTS
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        # Download and load XTTS v2 automatically
+        xtts_model = TTS("tts_models/multilingual/multi-dataset/xtts_v2").to(device)
+    return xtts_model
+
+@app.post("/api/voice-clone")
+async def generate_voice_clone(
+    text: str = Form(...),
+    speed: float = Form(1.0),
+    lang: str = Form("en"),
+    audio_file: UploadFile = File(...)
+):
+    import uuid, os
+    base_uuid = uuid.uuid4()
+    upload_path = f"temp/{base_uuid}_upload.wav"
+    output_path = f"temp/{base_uuid}_out.wav"
+
+    raw_bytes = await audio_file.read()
+    with open(upload_path, "wb") as f:
+        f.write(raw_bytes)
+
+    # Convert to standard WAV format (16kHz mono) for XTTS processing
+    import subprocess
+    import imageio_ffmpeg
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    clean_upload_path = f"temp/{base_uuid}_clean.wav"
+    subprocess.run([
+        ffmpeg_exe, "-y", "-i", upload_path,
+        "-ac", "1", "-ar", "22050",
+        clean_upload_path
+    ], capture_output=True)
+    if os.path.exists(upload_path): os.remove(upload_path)
+    upload_path = clean_upload_path
+
+    try:
+        model = get_xtts_model()
+        resolved_lang = get_xtts_lang(lang)
+        print(f"[XTTS v2] Cloning voice: lang={lang}→{resolved_lang}, text={text[:60]}...")
+        model.tts_to_file(
+            text=text,
+            speaker_wav=upload_path,
+            language=resolved_lang,
+            file_path=output_path
+        )
+        
+    except Exception as e:
+        import traceback
+        with open("error.log", "w") as errf:
+            traceback.print_exc(file=errf)
+        if os.path.exists(upload_path): os.remove(upload_path)
+        raise HTTPException(status_code=500, detail=f"Voice cloning failed: {e}")
+
+    def iterfile():
+        try:
+            with open(output_path, "rb") as f:
+                yield from f
+        except Exception as e:
+            print("Error yielding audio:", e)
+        finally:
+            if os.path.exists(upload_path): os.remove(upload_path)
+            if os.path.exists(output_path): os.remove(output_path)
+
+    return StreamingResponse(iterfile(), media_type="audio/wav")
 
 @app.websocket("/api/stt/stream")
 async def websocket_stt_endpoint(websocket: WebSocket, lang: str = "en"):
@@ -126,6 +238,70 @@ async def websocket_stt_endpoint(websocket: WebSocket, lang: str = "en"):
         print("Client disconnected from STT stream")
     except Exception as e:
         print(f"STT Error: {e}")
+
+
+@app.post("/api/pdf-to-audio")
+async def generate_pdf_audiobook(
+    file: UploadFile = File(...),
+    voice: str = Form(...)
+):
+    import uuid, os
+    import edge_tts
+    import asyncio
+    try:
+        import pypdf
+    except ImportError:
+        raise HTTPException(status_code=500, detail="The 'pypdf' library is missing. Please run 'pip install pypdf' in your terminal.")
+
+    base_uuid = uuid.uuid4()
+    pdf_path = f"temp/{base_uuid}.pdf"
+    mp3_path = f"temp/{base_uuid}.mp3"
+
+    # Save uploaded PDF
+    raw_bytes = await file.read()
+    with open(pdf_path, "wb") as f:
+        f.write(raw_bytes)
+
+    # Extract text from PDF
+    try:
+        reader = pypdf.PdfReader(pdf_path)
+        extracted_text = ""
+        for i in range(len(reader.pages)):
+            page_text = reader.pages[i].extract_text()
+            if page_text:
+                extracted_text += page_text + "\n"
+    except Exception as e:
+        if os.path.exists(pdf_path): os.remove(pdf_path)
+        raise HTTPException(status_code=400, detail=f"Failed to read PDF file: {e}")
+
+    # Clean up PDF string
+    extracted_text = extracted_text.replace("\n", " ").strip()
+    if not extracted_text:
+        if os.path.exists(pdf_path): os.remove(pdf_path)
+        raise HTTPException(status_code=400, detail="No readable text found in PDF.")
+
+    # Max length guard (e.g. 100,000 characters to prevent memory blowout)
+    if len(extracted_text) > 100000:
+        extracted_text = extracted_text[:100000]
+
+    try:
+        communicate = edge_tts.Communicate(extracted_text, voice)
+        await communicate.save(mp3_path)
+    except Exception as e:
+        if os.path.exists(pdf_path): os.remove(pdf_path)
+        if os.path.exists(mp3_path): os.remove(mp3_path)
+        raise HTTPException(status_code=500, detail=f"TTS Generation failed: {e}")
+
+    def iterfile():
+        try:
+            with open(mp3_path, "rb") as f:
+                yield from f
+        finally:
+            for p in [pdf_path, mp3_path]:
+                if os.path.exists(p):
+                    os.remove(p)
+
+    return StreamingResponse(iterfile(), media_type="audio/mpeg")
 
 
 if __name__ == "__main__":

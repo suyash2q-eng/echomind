@@ -774,6 +774,370 @@
             margin-top: .5rem;
             margin-bottom: 0
         }
+
+        /* Voice Cloning Panel */
+        .vc-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 3rem;
+            animation: fadeIn .5s ease-out;
+            background: radial-gradient(circle at top right, rgba(151,123,183,0.05) 0%, transparent 50%);
+        }
+
+        .vc-header-banner {
+            max-width: 1000px;
+            margin: 0 auto 2.5rem;
+            text-align: center;
+        }
+
+        .vc-header-banner h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .vc-header-banner h1 span {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .vc-header-banner p {
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .vc-grid-layout {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .vc-grid-layout { grid-template-columns: 1fr; }
+        }
+
+        .vc-panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vc-panel-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .vc-panel-card:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.08);
+            border-color: rgba(151,123,183,0.3);
+        }
+        
+        .vc-panel-card:hover::after {
+            opacity: 1;
+        }
+
+        .vc-section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .vc-section-title i {
+            color: var(--accent);
+            background: var(--tag-bg);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .vc-record-zone {
+            border: 2px dashed rgba(151,123,183,0.4);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-card-alt);
+            position: relative;
+            z-index: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .vc-record-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(151,123,183,0.05), transparent);
+            border-radius: 14px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .vc-record-zone:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(151,123,183,0.1);
+        }
+        
+        .vc-record-zone:hover::before {
+            opacity: 1;
+        }
+
+        .vc-record-zone.recording {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, .03);
+            transform: none;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.1) inset;
+        }
+
+        .vc-mic-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            background: var(--input-bg);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all .3s;
+            position: relative;
+        }
+        
+        .vc-mic-circle::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        
+        .vc-record-zone:hover .vc-mic-circle::after {
+            border-color: rgba(151,123,183,0.3);
+        }
+
+        .vc-record-zone.recording .vc-mic-circle {
+            background: #e74c3c;
+            color: white;
+            animation: vcPulse 1.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .vc-record-zone.recording .vc-mic-circle i {
+            color: white !important;
+        }
+        
+        .vc-record-zone.recording .vc-mic-circle::after {
+            display: none;
+        }
+
+        @keyframes vcPulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, .4); transform: scale(0.95); }
+            50% { transform: scale(1); }
+            100% { box-shadow: 0 0 0 20px rgba(231, 76, 60, 0); transform: scale(0.95); }
+        }
+
+        .vc-profile-card {
+            background: linear-gradient(160deg, var(--bg-card), var(--bg-card-alt));
+            border: 1px solid rgba(151,123,183,0.25);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            animation: fadeIn .4s ease-out;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .vc-profile-card::before {
+            content:'';
+            position: absolute;
+            top: 0; right: 0; width: 100px; height: 100px;
+            background: radial-gradient(circle, rgba(151,123,183,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .vc-profile-card.visible { display: block; }
+
+        .vc-profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .vc-stat {
+            text-align: center;
+            padding: 0.85rem 0.5rem;
+            border-radius: 12px;
+            background: rgba(151,123,183,0.05);
+            border: 1px solid rgba(151,123,183,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .vc-stat:hover {
+            transform: translateY(-2px);
+            background: rgba(151,123,183,0.08);
+        }
+
+        .vc-stat .vc-stat-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 2px 4px rgba(151,123,183,0.2);
+        }
+
+        .vc-stat .vc-stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-top: 0.35rem;
+            font-weight: 600;
+        }
+
+        .vc-sample-player {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        .vc-sample-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(151,123,183,0.3);
+        }
+
+        .vc-sample-play-btn:hover { 
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(151,123,183,0.4);
+            background: var(--accent-hover);
+        }
+
+        .vc-upload-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .vc-upload-divider::before,
+        .vc-upload-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+
+        .vc-playback-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            border-radius: 14px;
+            background: linear-gradient(to right, var(--bg-card), var(--bg-card-alt));
+            border: 1px solid var(--accent);
+            box-shadow: 0 8px 25px rgba(151,123,183,0.15);
+            margin-top: 1.5rem;
+            display: none;
+            animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .vc-playback-bar.visible { display: flex; }
+        
+        .vc-generate-btn {
+            background: linear-gradient(135deg, var(--accent), #7c5ea6);
+            color: white;
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(151,123,183,0.3);
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+        
+        .vc-generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .vc-generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(151,123,183,0.4);
+        }
+        
+        .vc-generate-btn:hover::before {
+            left: 100%;
+        }
+
+        .vc-generate-btn:disabled {
+            opacity: 0.7;
+            transform: none;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
     </style>
 </head>
 
@@ -939,6 +1303,16 @@
                             <option value="te">Telugu (తెలుగు)</option>
                             <option value="mr">Marathi (मराठी)</option>
                             <option value="sa">Sanskrit (संस्कृतम्)</option>
+                            <option disabled>───────────────</option>
+                            <option value="es">Spanish (Español)</option>
+                            <option value="fr">French (Français)</option>
+                            <option value="de">German (Deutsch)</option>
+                            <option value="it">Italian (Italiano)</option>
+                            <option value="pt">Portuguese (Português)</option>
+                            <option value="ru">Russian (Русский)</option>
+                            <option value="cn">Chinese (中文)</option>
+                            <option value="ja">Japanese (日本語)</option>
+                            <option value="ko">Korean (한국어)</option>
                         </select>
                         <div class="border-2 border-dashed rounded-2xl p-12 text-center mb-6 cursor-pointer"
                             id="mic-trigger" onclick="toggleSTT()" style="border-color:var(--border)">
@@ -987,6 +1361,253 @@
                     </div>
                 </div>
 
+                <!-- VOICE CLONING PANEL -->
+                <div class="vc-container" id="vc-panel" style="display:none">
+                    <div class="vc-header-banner">
+                        <h1><span>Voice Studio</span></h1>
+                        <p>Clone any voice in Hindi, English, Hinglish & 15+ languages using Coqui XTTS v2</p>
+                        <div style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:0.75rem;padding:0.4rem 1rem;border-radius:20px;background:var(--tag-bg);border:1px solid var(--tag-border);font-size:0.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px">
+                            <i class="fas fa-brain"></i> Powered by Coqui XTTS v2 · Python 3.11
+                        </div>
+                    </div>
+
+                    <div class="vc-grid-layout">
+                        <!-- Left Column: Source Voice -->
+                        <div class="vc-panel-card">
+                            <div class="vc-section-title">
+                                <i class="fas fa-microphone-alt"></i> Source Profile
+                            </div>
+                            
+                            <div class="vc-record-zone" id="vc-record-zone" onclick="toggleVoiceRecording()">
+                                <div class="vc-mic-circle" id="vc-mic-circle">
+                                    <i class="fas fa-microphone text-3xl" id="vc-mic-icon" style="color:var(--muted)"></i>
+                                </div>
+                                <p class="text-[0.95rem] font-semibold mb-1" id="vc-record-status" style="color:var(--text-primary)">Click to record a 5–15 second voice sample</p>
+                                <p class="text-xs" style="color:var(--muted)">Speak naturally in any language for best results</p>
+                            </div>
+
+                            <div class="vc-upload-divider">or provide a file</div>
+                            <div class="flex gap-3 mb-4">
+                                <label class="secondary-btn w-full relative hover:-translate-y-0.5" style="cursor:pointer;background:var(--bg-card-alt);transition:transform 0.2s">
+                                    <i class="fas fa-file-audio text-lg" style="color:var(--accent)"></i> Upload Audio File
+                                    <input type="file" id="vc-file-input" accept=".wav,.mp3,.ogg,.webm" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="handleVoiceUpload(event)">
+                                </label>
+                            </div>
+
+                            <!-- Voice Profile Card -->
+                            <div class="vc-profile-card" id="vc-profile-card">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div style="width:40px;height:40px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;box-shadow:0 4px 10px rgba(151,123,183,0.3)" id="vc-profile-avatar">
+                                        <i class="fas fa-fingerprint"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="font-bold text-[0.95rem] text-[var(--text-primary)]" id="vc-profile-name">Voice Signature</div>
+                                        <div class="text-[0.7rem] uppercase tracking-wider font-semibold" style="color:var(--accent)" id="vc-profile-status">Analyzing...</div>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-[var(--tag-bg)] flex items-center justify-center flex-shrink-0" style="display:none" id="vc-profile-check">
+                                        <i class="fas fa-check text-[var(--accent)]"></i>
+                                    </div>
+                                </div>
+                                <div class="vc-profile-grid">
+                                    <div class="vc-stat">
+                                        <div class="vc-stat-value" id="vc-pitch-val">--</div>
+                                        <div class="vc-stat-label">Pitch</div>
+                                    </div>
+                                    <div class="vc-stat">
+                                        <div class="vc-stat-value" id="vc-speed-val">--</div>
+                                        <div class="vc-stat-label">Pacing</div>
+                                    </div>
+                                    <div class="vc-stat">
+                                        <div class="vc-stat-value" id="vc-duration-val">--</div>
+                                        <div class="vc-stat-label">Length</div>
+                                    </div>
+                                </div>
+                                <div class="vc-sample-player" id="vc-sample-player">
+                                    <button class="vc-sample-play-btn" onclick="playVCSample(event)"><i class="fas fa-play" id="vc-sample-play-icon"></i></button>
+                                    <div class="flex-1">
+                                        <div class="text-[0.8rem] font-bold text-[var(--text-primary)]">Playback Sample</div>
+                                        <div class="text-[0.65rem] text-[var(--muted)]">Review captured audio</div>
+                                    </div>
+                                    <button class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors group" style="background:rgba(231,76,60,0.05);border:none;cursor:pointer" onclick="clearVoiceProfile()">
+                                        <i class="fas fa-trash-alt text-[var(--muted)] group-hover:text-red-500 transition-colors"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Generation settings -->
+                        <div class="vc-panel-card">
+                            <div class="flex flex-col h-full">
+                                <div class="vc-section-title">
+                                    <i class="fas fa-magic"></i> Synthesis Matrix
+                                </div>
+                                
+                                <label class="block text-[0.75rem] font-bold mb-2 text-[var(--text-primary)]">Target Accent & Region</label>
+                                <select id="vc-lang-select" class="mb-5 shadow-sm focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent outline-none transition-all w-full !p-3.5" style="border-radius:12px;background:var(--input-bg);border:1px solid var(--border)">
+                                    <optgroup label="🇮🇳 Indian Languages">
+                                        <option value="hi">Hindi (हिन्दी)</option>
+                                        <option value="hi" data-hinglish="true">Hinglish (Hindi + English Mixed)</option>
+                                        <option value="en">English</option>
+                                        <option value="gu">Gujarati (ગુજરાતી) — uses Hindi accent</option>
+                                        <option value="te">Telugu (తెలుగు) — uses Hindi accent</option>
+                                        <option value="mr">Marathi (मराठी) — uses Hindi accent</option>
+                                        <option value="sa">Sanskrit (संस्कृतम्) — uses Hindi accent</option>
+                                    </optgroup>
+                                    <optgroup label="🌍 International">
+                                        <option value="zh-cn">Chinese (中文)</option>
+                                        <option value="es">Spanish (Español)</option>
+                                        <option value="fr">French (Français)</option>
+                                        <option value="de">German (Deutsch)</option>
+                                        <option value="it">Italian (Italiano)</option>
+                                        <option value="pt">Portuguese (Português)</option>
+                                        <option value="pl">Polish (Polski)</option>
+                                        <option value="tr">Turkish (Türkçe)</option>
+                                        <option value="ru">Russian (Русский)</option>
+                                        <option value="nl">Dutch (Nederlands)</option>
+                                        <option value="cs">Czech (Čeština)</option>
+                                        <option value="ar">Arabic (العربية)</option>
+                                        <option value="ja">Japanese (日本語)</option>
+                                        <option value="hu">Hungarian (Magyar)</option>
+                                        <option value="ko">Korean (한국어)</option>
+                                    </optgroup>
+                                </select>
+
+                                <label class="block text-[0.75rem] font-bold mb-2 mt-2 text-[var(--text-primary)]">Speech Content</label>
+                                <textarea id="vc-text" class="flex-1 w-full !p-4 min-h-[140px] mb-6 shadow-sm focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent outline-none transition-all resize-none" style="border-radius:12px;background:var(--input-bg);border:1px solid var(--border)" placeholder="Type the dialogue exactly as it should be spoken. The engine will synthesize this text using the provided voice profile..."></textarea>
+
+                                <button class="vc-generate-btn" id="vc-generate-btn" onclick="generateClonedVoice()">
+                                    <i class="fas fa-clone"></i> Clone & Generate Voice
+                                </button>
+                                
+                                <!-- Playback -->
+                                <div class="vc-playback-bar" id="vc-playback-bar">
+                                    <button class="vc-sample-play-btn" onclick="playVCOutput(event)" style="width:44px;height:44px;font-size:1.1rem">
+                                        <i class="fas fa-play" id="vc-output-play-icon"></i>
+                                    </button>
+                                    <div class="flex-1">
+                                        <div class="text-[0.85rem] font-bold" style="color:var(--text-primary)">Synthesized Audio</div>
+                                        <div class="text-[0.7rem] font-medium" style="color:var(--muted)" id="vc-output-time">0:00 / 0:00</div>
+                                    </div>
+                                    <button class="w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all border border-[var(--accent)] bg-transparent" onclick="downloadVCOutput()" title="Download Output">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multilingual Info Tip -->
+                    <div style="max-width:1000px;margin:2rem auto 0;">
+                        <div class="pro-tip-box" style="margin-top:0">
+                            <div class="tip-header"><i class="fas fa-lightbulb"></i> Multilingual Voice Cloning</div>
+                            <div class="tip-text">XTTS v2 supports <strong>17+ languages</strong> natively. For Indian languages like Gujarati, Telugu, Marathi & Sanskrit, the model uses Hindi as the closest accent for natural-sounding output. You can write <strong>Hinglish</strong> (mixed Hindi + English) text and select Hindi — the model handles code-switching naturally. Record a 6–15 second clear voice sample for best cloning quality.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY PANEL -->
+                <div class="pdf-container" id="history-panel" style="display:none; padding-bottom: 3rem;">
+                    <div class="vc-header-banner" style="margin-bottom: 2rem;">
+                        <div class="flex items-center justify-between w-full max-w-5xl mx-auto">
+                            <div>
+                                <h1 style="text-align: left; margin: 0;"><span>Generation History</span></h1>
+                                <p style="text-align: left; margin: 0.5rem 0 0 0; color: rgba(255,255,255,0.8);">Your session activity — clears when you close the browser</p>
+                            </div>
+                            <button class="w-10 h-10 rounded-xl flex items-center justify-center bg-white/10 hover:bg-white/20 transition-all text-white border border-white/20" onclick="window.clearHistory && window.clearHistory()" title="Clear All History">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="max-width: 64rem; margin: 0 auto; width: 100%;">
+                        <div id="history-list" class="flex flex-col gap-4 p-4">
+                            <!-- JS injected history cards will go here -->
+                            <div class="text-center font-bold text-xl mt-12 mb-4" style="color:var(--muted)">No recent history generated in this session.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF TO AUDIO PANEL -->
+                <div class="pdf-container" id="pdf-panel" style="display:none; padding-bottom: 3rem;">
+                    <div class="vc-header-banner" style="margin-bottom: 2rem;">
+                        <h1><span>PDF to Audiobook</span></h1>
+                        <p>Turn any PDF document into an immersive listening experience</p>
+                    </div>
+
+                    <div class="vc-grid-layout">
+                        <!-- Left Column: Upload -->
+                        <div class="vc-panel-card">
+                            <div class="vc-section-title">
+                                <i class="fas fa-file-pdf"></i> Document Source
+                            </div>
+                            
+                            <div class="vc-record-zone flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-2xl cursor-pointer hover:border-[var(--accent)] transition-all" id="pdf-upload-zone" onclick="document.getElementById('pdf-file-input').click()" style="border-color:var(--border);background:var(--input-bg);">
+                                <i class="fas fa-cloud-upload-alt text-4xl mb-4" style="color:var(--accent)"></i>
+                                <p class="text-[0.95rem] font-semibold mb-1" id="pdf-upload-status" style="color:var(--text-primary)">Click to upload a PDF file</p>
+                                <p class="text-xs" style="color:var(--muted)">Max file size: 50MB</p>
+                                <input type="file" id="pdf-file-input" accept=".pdf" style="display:none" onchange="handlePDFUpload(event)">
+                            </div>
+
+                            <div class="mt-6" id="pdf-info-card" style="display:none;">
+                                <div class="flex items-center gap-3 p-4 rounded-xl" style="background:var(--bg-card-alt)">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-[var(--accent)] text-white">
+                                        <i class="fas fa-file-pdf text-xl"></i>
+                                    </div>
+                                    <div class="flex-1 overflow-hidden">
+                                        <div class="font-bold text-[0.9rem] text-[var(--text-primary)] truncate" id="pdf-filename">document.pdf</div>
+                                        <div class="text-[0.7rem] font-semibold text-[var(--muted)]" id="pdf-filesize">0 KB</div>
+                                    </div>
+                                    <button class="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-red-500 transition-colors" onclick="clearPDFSelection()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Settings & Generation -->
+                        <div class="vc-panel-card flex flex-col h-full">
+                            <div class="vc-section-title">
+                                <i class="fas fa-cogs"></i> Audio Settings
+                            </div>
+                            
+                            <label class="block text-[0.75rem] font-bold mb-2 text-[var(--text-primary)]">Narrator Voice</label>
+                            <select id="pdf-voice-select" class="mb-5 shadow-sm focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent outline-none transition-all w-full !p-3.5" style="border-radius:12px;background:var(--input-bg);border:1px solid var(--border)">
+                                <optgroup label="English (US)">
+                                    <option value="en-US-AriaNeural">Aria (Female)</option>
+                                    <option value="en-US-GuyNeural">Guy (Male)</option>
+                                    <option value="en-US-JennyNeural">Jenny (Female)</option>
+                                </optgroup>
+                                <optgroup label="English (UK)">
+                                    <option value="en-GB-SoniaNeural">Sonia (Female)</option>
+                                    <option value="en-GB-RyanNeural">Ryan (Male)</option>
+                                </optgroup>
+                                <optgroup label="English (India)">
+                                    <option value="en-IN-NeerjaNeural">Neerja (Female)</option>
+                                    <option value="en-IN-PrabhatNeural">Prabhat (Male)</option>
+                                </optgroup>
+                            </select>
+
+                            <button class="vc-generate-btn mt-auto" id="pdf-generate-btn" onclick="generatePDFtoAudio()">
+                                <i class="fas fa-headphones"></i> Generate Audiobook
+                            </button>
+                            
+                            <!-- Playback -->
+                            <div class="vc-playback-bar mt-4" id="pdf-playback-bar" style="display:none;">
+                                <button class="vc-sample-play-btn" onclick="playPDFAudio(event)" style="width:44px;height:44px;font-size:1.1rem">
+                                    <i class="fas fa-play" id="pdf-audio-play-icon"></i>
+                                </button>
+                                <div class="flex-1">
+                                    <div class="text-[0.85rem] font-bold text-[var(--text-primary)]">Audiobook Ready</div>
+                                    <div class="text-[0.7rem] font-medium text-[var(--muted)]" id="pdf-audio-time">0:00 / 0:00</div>
+                                </div>
+                                <button class="w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-all border border-[var(--accent)] bg-transparent" onclick="downloadPDFAudio()" title="Download Output">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -996,7 +1617,12 @@
                     class="fas fa-keyboard text-xl"></i><span class="tooltip">Text to Speech</span></div>
             <div class="side-nav-btn" id="btn-stt" onclick="switchTab('stt')"><i
                     class="fas fa-microphone text-xl"></i><span class="tooltip">Speech to Text</span></div>
+            <div class="side-nav-btn" id="btn-vc" onclick="switchTab('vc')"><i
+                    class="fas fa-clone text-xl"></i><span class="tooltip">Voice Cloning</span></div>
+            <div class="side-nav-btn" id="btn-pdf" onclick="switchTab('pdf')"><i
+                    class="fas fa-file-pdf text-xl"></i><span class="tooltip">PDF to Audio</span></div>
             <div class="mt-auto flex flex-col gap-4 items-center">
+                <div class="side-nav-btn" id="btn-history" onclick="switchTab('history')"><i class="fas fa-history text-xl"></i><span class="tooltip">History</span></div>
                 <div class="side-nav-btn" id="btn-theme" onclick="toggleTheme()"><i class="fas fa-moon text-xl"
                         id="theme-icon"></i><span class="tooltip">Toggle Theme</span></div>
                 <div style="height:1px;width:32px;background:var(--border)"></div>
@@ -1054,13 +1680,153 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        
         const firebaseConfig = { apiKey: "AIzaSyC2TcF43M-GMLra_CMVr_fY7ZKv7fvkykM", authDomain: "tts-suy.firebaseapp.com", projectId: "tts-suy", storageBucket: "tts-suy.firebasestorage.app", messagingSenderId: "34904240374", appId: "1:34904240374:web:7d6698affc7ecbb003bcd7" };
-        const app = initializeApp(firebaseConfig); const auth = getAuth(app); const provider = new GoogleAuthProvider();
+        const app = initializeApp(firebaseConfig); 
+        const auth = getAuth(app); 
+        const provider = new GoogleAuthProvider();
+        
+        window.firebaseUser = null;
+        
         document.getElementById('google-login-btn').onclick = async () => { try { await signInWithPopup(auth, provider); closeModal('login-modal') } catch (e) { console.error("Firebase Auth Error", e) } };
-        onAuthStateChanged(auth, (user) => { const btn = document.getElementById('header-login-btn'); if (user) { btn.innerHTML = `Logout (${user.displayName.split(' ')[0]})`; btn.onclick = () => signOut(auth) } else { btn.innerHTML = 'Login'; btn.onclick = () => openModal('login-modal') } });
+        
+        onAuthStateChanged(auth, (user) => { 
+            const btn = document.getElementById('header-login-btn'); 
+            if (user) { 
+                window.firebaseUser = user;
+                btn.innerHTML = `Logout (${user.displayName.split(' ')[0]})`; 
+                btn.onclick = () => signOut(auth);
+            } else { 
+                window.firebaseUser = null;
+                btn.innerHTML = 'Login'; 
+                btn.onclick = () => openModal('login-modal');
+            } 
+        });
     </script>
 
     <script>
+        // Global In-Memory History Database
+        // This array vanishes immediately when the browser is closed.
+        window.sessionHistoryCache = [];
+
+        window.saveToHistory = async (type, text, audioBlob, metadata = {}) => {
+            try {
+                let audioUrl = null;
+                if (audioBlob) {
+                    audioUrl = URL.createObjectURL(audioBlob);
+                }
+                const newEntry = {
+                    id: Math.random().toString(36).substr(2, 9),
+                    type,
+                    text: text || "",
+                    audioUrl,
+                    timestamp: Date.now(),
+                    ...metadata
+                };
+                window.sessionHistoryCache.unshift(newEntry);
+                window.loadHistory();
+            } catch (e) { console.error("Session Save Error:", e); }
+        };
+
+        window.loadHistory = async () => {
+            if (window.renderHistory) {
+                window.renderHistory(window.sessionHistoryCache);
+            }
+        };
+
+        window.deleteHistoryItem = async (docId) => {
+            window.sessionHistoryCache = window.sessionHistoryCache.filter(item => item.id !== docId);
+            window.loadHistory();
+        };
+
+        window.clearHistory = async () => {
+             if (!confirm("Are you sure you want to delete all history? This cannot be undone.")) return;
+             window.sessionHistoryCache = [];
+             window.loadHistory();
+        };
+
+        window.renderHistory = (items) => {
+            const list = document.getElementById('history-list');
+            if (!items || items.length === 0) {
+                list.innerHTML = `<div class="text-center font-bold text-xl mt-12 mb-4" style="color:var(--muted)">No history yet — your TTS, STT, Voice Clone and Translation activity will appear here.</div>`;
+                return;
+            }
+            list.innerHTML = '';
+            items.forEach(doc => {
+                const date = new Date(doc.timestamp).toLocaleString();
+                let badgeColor = 'bg-blue-500';
+                let icon = 'fa-history';
+                let title = 'Generation';
+                let summaryTitle = '';
+                
+                if (doc.type === 'tts') { badgeColor = 'bg-purple-500'; icon = 'fa-keyboard'; title = 'TTS'; summaryTitle = 'Generated audio from this text:'; }
+                if (doc.type === 'stt') { badgeColor = 'bg-green-500'; icon = 'fa-microphone'; title = 'STT'; summaryTitle = 'Transcript created from your audio:'; }
+                if (doc.type === 'voice_clone') { badgeColor = 'bg-orange-500'; icon = 'fa-clone'; title = 'Voice Clone'; summaryTitle = 'Generated cloned audio using voice reference.'; }
+                if (doc.type === 'pdf') { badgeColor = 'bg-red-500'; icon = 'fa-file-pdf'; title = 'PDF to Audio'; summaryTitle = 'Converted PDF document to audiobook.'; }
+                if (doc.type === 'translation') { badgeColor = 'bg-cyan-500'; icon = 'fa-language'; title = 'Translate'; summaryTitle = 'Translated this text:'; }
+                
+                const card = document.createElement('div');
+                card.className = 'history-card flex flex-col gap-3 p-5 rounded-xl relative';
+                card.style.background = 'var(--bg-card-alt)';
+                card.style.border = '1px solid var(--border)';
+                
+                const hasText = doc.text || doc.translatedText;
+                const expandId = 'text-exp-' + doc.id;
+                
+                let html = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="px-2 py-1 rounded text-xs font-bold text-white uppercase tracking-wider ${badgeColor} flex items-center gap-1">
+                                <i class="fas ${icon}"></i> ${title}
+                            </div>
+                            <div class="text-[0.8rem] font-semibold" style="color:var(--muted)">${date}</div>
+                        </div>
+                        <button class="text-red-500 opacity-60 hover:opacity-100 transition-opacity" onclick="window.deleteHistoryItem('${doc.id}')" title="Delete Entry"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="text-[0.9rem] font-medium mt-1" style="color:var(--text-primary)">
+                        ${summaryTitle}
+                    </div>
+                `;
+                
+                if (hasText) {
+                    let displayString = doc.text;
+                    if (doc.type === 'translation' && doc.translatedText) {
+                        displayString = 'Original: ' + doc.text + '\nTranslated: ' + doc.translatedText;
+                    }
+                    html += '<div class="relative bg-black/20 rounded-lg p-3 border border-white/5">' +
+                        '<div id="' + expandId + '" class="text-[0.85rem] leading-relaxed" style="color:var(--text-secondary); max-height:4.5rem; overflow:hidden; white-space:pre-wrap;">' + displayString + '</div>' +
+                        '<button onclick="window.toggleExpand(this)" data-target="' + expandId + '" class="text-xs font-semibold mt-2 flex items-center gap-1" style="color:var(--accent)">Expand &#9660;</button>' +
+                        '</div>';
+                }
+                
+                if (doc.audioUrl) {
+                    html += `
+                        <div class="mt-2 w-full bg-black/40 rounded-lg p-2 flex items-center gap-3">
+                            <audio controls class="w-full" style="height: 32px; border-radius:4px;">
+                                <source src="${doc.audioUrl}" type="audio/mpeg">
+                            </audio>
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = html;
+                list.appendChild(card);
+            });
+        };
+
+        window.toggleExpand = function(btn) {
+            const targetId = btn.getAttribute('data-target');
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            if (el.style.maxHeight === 'none') {
+                el.style.maxHeight = '4.5rem';
+                btn.innerHTML = 'Expand &#9660;';
+            } else {
+                el.style.maxHeight = 'none';
+                btn.innerHTML = 'Collapse &#9650;';
+            }
+        };
+
         // === Init ===
         window.addEventListener("load", () => {
             if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark'); document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun') }
@@ -1073,11 +1839,22 @@
         function toggleAboutPanel() { const p = document.getElementById('about-panel'); p.style.display = (p.style.display === "block") ? "none" : "block" }
 
         function switchTab(tab) {
-            const isTTS = tab === "tts";
-            document.getElementById("tts-panel").style.display = isTTS ? "flex" : "none";
-            document.getElementById("stt-panel").style.display = isTTS ? "none" : "block";
-            document.getElementById("btn-tts").classList.toggle("active", isTTS);
-            document.getElementById("btn-stt").classList.toggle("active", !isTTS);
+            document.getElementById("tts-panel").style.display = tab === "tts" ? "flex" : "none";
+            document.getElementById("stt-panel").style.display = tab === "stt" ? "block" : "none";
+            document.getElementById("vc-panel").style.display = tab === "vc" ? "block" : "none";
+            document.getElementById("pdf-panel").style.display = tab === "pdf" ? "block" : "none";
+            document.getElementById("history-panel").style.display = tab === "history" ? "block" : "none";
+            
+            document.getElementById("btn-tts").classList.toggle("active", tab === "tts");
+            document.getElementById("btn-stt").classList.toggle("active", tab === "stt");
+            document.getElementById("btn-vc").classList.toggle("active", tab === "vc");
+            document.getElementById("btn-pdf").classList.toggle("active", tab === "pdf");
+            document.getElementById("btn-history").classList.toggle("active", tab === "history");
+
+            // Auto-load history when tapping the history tab
+            if (tab === "history" && window.loadHistory) {
+                window.loadHistory();
+            }
         }
 
         function toggleTheme() {
@@ -1187,6 +1964,8 @@
                 const response = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: textInput, voice: voiceName, lang: langName, speed: speedStr, pitch: pitchStr, volume: volumeStr, stability, clarity, style: styleName }) });
                 if (response.ok) {
                     currentAudioBlob = await response.blob();
+                    if (window.saveToHistory) window.saveToHistory('tts', textInput, currentAudioBlob, { voice: voiceName });
+                    
                     const url = URL.createObjectURL(currentAudioBlob);
                     if (currentAudioEl) { currentAudioEl.pause(); URL.revokeObjectURL(currentAudioEl.src) }
                     currentAudioEl = new Audio(url);
@@ -1275,20 +2054,66 @@
             setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url) }, 100);
         }
 
-        // STT — WebSocket to Node.js backend (Vosk)
-        let audioContext; let processor; let socket;
+        // STT — WebSocket to Node.js backend (Vosk) or Native Browser API
+        let audioContext; let processor; let socket; let nativeRecognition = null;
 
         async function toggleSTT() {
             const statusText = document.getElementById('stt-status'); const micIcon = document.getElementById('mic-icon');
             const resultBox = document.getElementById('stt-result-text'); const lang = document.getElementById('stt-lang-select').value;
 
+            // Handle turning off
             if (audioContext && audioContext.state === 'running') {
                 audioContext.close(); audioContext = null;
                 if (socket) socket.close();
                 statusText.innerText = "Click to start listening"; micIcon.classList.remove('animate-pulse'); micIcon.style.color = "var(--muted)";
                 return;
             }
+            if (nativeRecognition) {
+                nativeRecognition.stop(); nativeRecognition = null;
+                statusText.innerText = "Click to start listening"; micIcon.classList.remove('animate-pulse'); micIcon.style.color = "var(--muted)";
+                return;
+            }
 
+            // Route Sanskrit (sa) to browser Native Web Speech API for accurate Devanagari phonetics
+            if (lang === 'sa' && ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                nativeRecognition = new SpeechRecognition();
+                nativeRecognition.continuous = true;
+                nativeRecognition.interimResults = true;
+                // Browsers often don't support 'sa-IN', making them default to English. 
+                // We route it to Google's highly-capable 'hi-IN' engine which correctly transcribes Sanskrit chants into perfect Devanagari.
+                nativeRecognition.lang = 'hi-IN';
+
+                nativeRecognition.onstart = () => {
+                    statusText.innerText = `I'm listening... (SANSKRIT NATIVE)`;
+                    micIcon.classList.add('animate-pulse'); micIcon.style.color = "var(--accent)";
+                };
+                
+                let finalizedText = resultBox.value;
+                nativeRecognition.onresult = (e) => {
+                    let interim = ''; let final = '';
+                    for (let i = e.resultIndex; i < e.results.length; ++i) {
+                        if (e.results[i].isFinal) final += e.results[i][0].transcript + " ";
+                        else interim += e.results[i][0].transcript;
+                    }
+                    if (final) { finalizedText += final; resultBox.value = finalizedText; } 
+                    else { resultBox.value = finalizedText + interim; }
+                };
+
+                nativeRecognition.onerror = (err) => { console.error("Native STT Error:", err); statusText.innerText = "Error connecting to service..." };
+                nativeRecognition.onend = () => {
+                    nativeRecognition = null;
+                    if (statusText.innerText.includes('listening')) {
+                        statusText.innerText = "Click to start listening"; 
+                        micIcon.classList.remove('animate-pulse'); micIcon.style.color = "var(--muted)";
+                        if (window.saveToHistory && resultBox.value.trim()) window.saveToHistory('stt', resultBox.value.trim(), null, { lang: 'sa (Native)' });
+                    }
+                };
+                nativeRecognition.start();
+                return;
+            }
+
+            // Normal backend Vosk WebSocket flow
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
@@ -1315,7 +2140,12 @@
                 let finalizedText = resultBox.value;
                 socket.onmessage = (msg) => { const data = JSON.parse(msg.data); if (data.text !== undefined) { finalizedText += data.text + " "; resultBox.value = finalizedText } else if (data.partial !== undefined) { resultBox.value = finalizedText + data.partial } };
                 socket.onerror = (err) => { console.error("WebSocket Error:", err); statusText.innerText = "Error connecting to server..." };
-                socket.onclose = () => { if (audioContext && audioContext.state === 'running') { audioContext.close(); audioContext = null } statusText.innerText = "Click to start listening"; micIcon.classList.remove('animate-pulse'); micIcon.style.color = "var(--muted)" };
+                socket.onclose = () => { 
+                    if (audioContext && audioContext.state === 'running') { audioContext.close(); audioContext = null } 
+                    statusText.innerText = "Click to start listening"; 
+                    micIcon.classList.remove('animate-pulse'); micIcon.style.color = "var(--muted)";
+                    if (window.saveToHistory && resultBox.value.trim()) window.saveToHistory('stt', resultBox.value.trim(), null, { lang });
+                };
             } catch (err) { console.error(err); alert("Microphone access denied or audio input error.") }
         }
 
@@ -1334,16 +2164,23 @@
             const text = document.getElementById('stt-result-text').value;
             if (!text.trim()) { alert('No transcript to translate.'); return; }
             const targetLang = document.getElementById('stt-translate-lang').value;
+            
+            // Fix: Explicitly declare the source language instead of relying on 'auto'. 
+            // 'auto' causes Google Translate to simply transliterate short regional phrases instead of translating them.
+            let sourceLang = document.getElementById('stt-lang-select').value;
+            if (sourceLang === 'en-in') sourceLang = 'en';
+
             const btn = document.getElementById('stt-translate-btn');
             const origHtml = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Translating...'; btn.disabled = true;
             try {
                 const encoded = encodeURIComponent(text);
-                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encoded}`;
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encoded}`;
                 const resp = await fetch(url);
                 const data = await resp.json();
                 const translated = data[0].map(c => c[0]).join('');
                 document.getElementById('stt-translated-text').value = translated;
+                if (window.saveToHistory) window.saveToHistory('translation', text, null, { translatedText: translated, sourceLang, targetLang });
             } catch (e) { alert('Translation failed. Check your connection.'); console.error(e); }
             finally { btn.innerHTML = origHtml; btn.disabled = false; }
         }
@@ -1352,6 +2189,408 @@
             const rb = document.getElementById('stt-translated-text');
             if (!rb.value.trim()) return;
             navigator.clipboard.writeText(rb.value);
+        }
+
+        // ======= VOICE CLONING =======
+        let vcMediaRecorder = null;
+        let vcRecordedChunks = [];
+        let vcSampleBlob = null;
+        let vcSampleAudioEl = null;
+        let vcOutputBlob = null;
+        let vcOutputAudioEl = null;
+        let vcVoiceProfile = null;
+
+        async function toggleVoiceRecording() {
+            const zone = document.getElementById('vc-record-zone');
+            const status = document.getElementById('vc-record-status');
+            const micIcon = document.getElementById('vc-mic-icon');
+
+            if (vcMediaRecorder && vcMediaRecorder.state === 'recording') {
+                // Stop recording
+                vcMediaRecorder.stop();
+                zone.classList.remove('recording');
+                status.textContent = 'Processing...';
+                micIcon.style.color = 'var(--muted)';
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: false,
+                        autoGainControl: false,
+                        sampleRate: 48000,
+                        channelCount: 1
+                    } 
+                });
+                vcRecordedChunks = [];
+                vcMediaRecorder = new MediaRecorder(stream, { 
+                    mimeType: 'audio/webm;codecs=opus',
+                    audioBitsPerSecond: 128000
+                });
+
+                vcMediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) vcRecordedChunks.push(e.data);
+                };
+
+                vcMediaRecorder.onstop = async () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    vcSampleBlob = new Blob(vcRecordedChunks, { type: 'audio/webm' });
+                    await analyzeVoiceSample(vcSampleBlob);
+                };
+
+                vcMediaRecorder.start();
+                zone.classList.add('recording');
+                status.textContent = 'Recording... Click to stop';
+                micIcon.style.color = '#e74c3c';
+
+                // Auto-stop after 15 seconds
+                setTimeout(() => {
+                    if (vcMediaRecorder && vcMediaRecorder.state === 'recording') {
+                        vcMediaRecorder.stop();
+                        zone.classList.remove('recording');
+                        status.textContent = 'Processing...';
+                        micIcon.style.color = 'var(--muted)';
+                    }
+                }, 15000);
+            } catch (err) {
+                console.error(err);
+                alert('Microphone access denied.');
+            }
+        }
+
+        async function handleVoiceUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            vcSampleBlob = file;
+            await analyzeVoiceSample(vcSampleBlob);
+        }
+
+        async function analyzeVoiceSample(blob) {
+            const profileCard = document.getElementById('vc-profile-card');
+            const statusEl = document.getElementById('vc-profile-status');
+            profileCard.classList.add('visible');
+            statusEl.textContent = 'Analyzing...';
+            document.getElementById('vc-profile-check').style.display = 'none';
+
+            try {
+                const arrayBuffer = await blob.arrayBuffer();
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                const channelData = audioBuffer.getChannelData(0);
+                const sampleRate = audioBuffer.sampleRate;
+                const duration = audioBuffer.duration;
+
+                // Estimate pitch using autocorrelation
+                const pitch = estimatePitch(channelData, sampleRate);
+
+                // Estimate speaking speed (syllable-like energy bursts per second)
+                const speed = estimateSpeed(channelData, sampleRate);
+
+                vcVoiceProfile = { pitch, speed, duration };
+
+                // Update UI
+                document.getElementById('vc-pitch-val').textContent = pitch > 0 ? pitch + ' Hz' : 'N/A';
+                document.getElementById('vc-speed-val').textContent = speed.toFixed(1) + 'x';
+                document.getElementById('vc-duration-val').textContent = duration.toFixed(1) + 's';
+                statusEl.textContent = 'PROFILE READY';
+                document.getElementById('vc-profile-check').style.display = 'flex';
+
+                // Setup sample playback
+                if (vcSampleAudioEl) { vcSampleAudioEl.pause(); URL.revokeObjectURL(vcSampleAudioEl.src); }
+                vcSampleAudioEl = new Audio(URL.createObjectURL(blob));
+
+                const recordStatus = document.getElementById('vc-record-status');
+                recordStatus.textContent = 'Sample captured ✓ Click to re-record';
+
+                audioCtx.close();
+            } catch (err) {
+                console.error('Voice analysis error:', err);
+                statusEl.textContent = 'Analysis failed — try again';
+            }
+        }
+
+        function estimatePitch(data, sampleRate) {
+            // Autocorrelation-based pitch detection
+            const minFreq = 60; // Hz
+            const maxFreq = 500; // Hz
+            const minLag = Math.floor(sampleRate / maxFreq);
+            const maxLag = Math.floor(sampleRate / minFreq);
+
+            // Use a chunk from the middle of the audio
+            const chunkSize = Math.min(4096, data.length);
+            const start = Math.floor((data.length - chunkSize) / 2);
+            const chunk = data.slice(start, start + chunkSize);
+
+            let bestCorr = 0;
+            let bestLag = 0;
+
+            for (let lag = minLag; lag <= Math.min(maxLag, chunkSize - 1); lag++) {
+                let corr = 0;
+                for (let i = 0; i < chunkSize - lag; i++) {
+                    corr += chunk[i] * chunk[i + lag];
+                }
+                if (corr > bestCorr) {
+                    bestCorr = corr;
+                    bestLag = lag;
+                }
+            }
+
+            if (bestLag > 0 && bestCorr > 0) {
+                return Math.round(sampleRate / bestLag);
+            }
+            return 0;
+        }
+
+        function estimateSpeed(data, sampleRate) {
+            // Count energy bursts (rough syllable count proxy)
+            const frameSize = Math.floor(sampleRate * 0.02); // 20ms frames
+            let energies = [];
+            for (let i = 0; i < data.length - frameSize; i += frameSize) {
+                let energy = 0;
+                for (let j = 0; j < frameSize; j++) {
+                    energy += data[i + j] * data[i + j];
+                }
+                energies.push(energy / frameSize);
+            }
+
+            const avgEnergy = energies.reduce((a, b) => a + b, 0) / energies.length;
+            const threshold = avgEnergy * 1.5;
+            let syllables = 0;
+            let wasBelowThreshold = true;
+
+            for (const e of energies) {
+                if (e > threshold && wasBelowThreshold) {
+                    syllables++;
+                    wasBelowThreshold = false;
+                } else if (e <= threshold) {
+                    wasBelowThreshold = true;
+                }
+            }
+
+            const duration = data.length / sampleRate;
+            const syllablesPerSec = syllables / duration;
+            // Normal speech ~ 4 syllables/sec = 1.0x
+            return Math.max(0.5, Math.min(2.0, syllablesPerSec / 4));
+        }
+
+        function playVCSample(event) {
+            event.stopPropagation();
+            if (!vcSampleAudioEl) return;
+            const icon = document.getElementById('vc-sample-play-icon');
+            if (vcSampleAudioEl.paused) {
+                vcSampleAudioEl.play();
+                icon.classList.replace('fa-play', 'fa-pause');
+                vcSampleAudioEl.onended = () => icon.classList.replace('fa-pause', 'fa-play');
+            } else {
+                vcSampleAudioEl.pause();
+                icon.classList.replace('fa-pause', 'fa-play');
+            }
+        }
+
+        function clearVoiceProfile() {
+            vcVoiceProfile = null;
+            vcSampleBlob = null;
+            if (vcSampleAudioEl) { vcSampleAudioEl.pause(); URL.revokeObjectURL(vcSampleAudioEl.src); vcSampleAudioEl = null; }
+            document.getElementById('vc-profile-card').classList.remove('visible');
+            document.getElementById('vc-record-status').textContent = 'Click to record a 5–15 second voice sample';
+            document.getElementById('vc-playback-bar').classList.remove('visible');
+        }
+
+        async function generateClonedVoice() {
+            if (!vcSampleBlob) { alert('Please record or upload a voice sample first.'); return; }
+            const text = document.getElementById('vc-text').value;
+            if (!text.trim()) { alert('Please enter text to generate.'); return; }
+
+            const btn = document.getElementById('vc-generate-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cloning voice — this may take a moment...';
+
+            // Determine speed from the analyzed voice profile
+            const speedFactor = (vcVoiceProfile && vcVoiceProfile.speed) ? vcVoiceProfile.speed : 1.0;
+
+            // Build multipart FormData with the actual audio file
+            const formData = new FormData();
+            formData.append('text', text);
+            formData.append('speed', speedFactor);
+            formData.append('lang', document.getElementById('vc-lang-select').value);
+
+            // Determine proper filename & type for the blob
+            const fileName = vcSampleBlob.name || ('voice_sample.' + (vcSampleBlob.type === 'audio/webm' ? 'webm' : 'wav'));
+            formData.append('audio_file', vcSampleBlob, fileName);
+
+            try {
+                const response = await fetch('/api/voice-clone', {
+                    method: 'POST',
+                    body: formData   // Let browser set Content-Type with boundary
+                });
+
+                if (response.ok) {
+                    vcOutputBlob = await response.blob();
+                    if (window.saveToHistory) window.saveToHistory('voice_clone', text, vcOutputBlob, { lang: document.getElementById('vc-lang-select').value });
+
+                    if (vcOutputAudioEl) { vcOutputAudioEl.pause(); URL.revokeObjectURL(vcOutputAudioEl.src); }
+                    vcOutputAudioEl = new Audio(URL.createObjectURL(vcOutputBlob));
+                    vcOutputAudioEl.play();
+
+                    const playbackBar = document.getElementById('vc-playback-bar');
+                    playbackBar.classList.add('visible');
+                    document.getElementById('vc-output-play-icon').classList.replace('fa-play', 'fa-pause');
+
+                    vcOutputAudioEl.ontimeupdate = () => {
+                        document.getElementById('vc-output-time').textContent = formatTime(vcOutputAudioEl.currentTime) + ' / ' + formatTime(vcOutputAudioEl.duration || 0);
+                    };
+                    vcOutputAudioEl.onended = () => {
+                        document.getElementById('vc-output-play-icon').classList.replace('fa-pause', 'fa-play');
+                    };
+                } else {
+                    let errMsg = 'Voice cloning failed on the server.';
+                    try { const ej = await response.json(); errMsg = ej.detail || errMsg; } catch(e) {}
+                    throw new Error(errMsg);
+                }
+            } catch (err) {
+                console.error('Voice clone error:', err);
+                alert(err.message || 'Voice cloning generation failed.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-clone"></i> Clone & Generate Voice';
+            }
+        }
+
+        function playVCOutput(event) {
+            event.stopPropagation();
+            if (!vcOutputAudioEl) return;
+            const icon = document.getElementById('vc-output-play-icon');
+            if (vcOutputAudioEl.paused) {
+                vcOutputAudioEl.play();
+                icon.classList.replace('fa-play', 'fa-pause');
+            } else {
+                vcOutputAudioEl.pause();
+                icon.classList.replace('fa-pause', 'fa-play');
+            }
+        }
+
+        function downloadVCOutput() {
+            if (!vcOutputBlob) return;
+            const url = URL.createObjectURL(vcOutputBlob);
+            const a = document.createElement('a');
+            a.style.display = 'none'; a.href = url; a.download = 'echomind_clone_' + Date.now() + '.wav';
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+        }
+
+        // ======= PDF TO AUDIOBOOK =======
+        let pdfFile = null;
+        let pdfAudioBlob = null;
+        let pdfAudioEl = null;
+
+        function handlePDFUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.type !== "application/pdf") {
+                alert("Please upload a valid PDF document.");
+                return;
+            }
+            pdfFile = file;
+            
+            document.getElementById('pdf-upload-zone').style.display = 'none';
+            document.getElementById('pdf-info-card').style.display = 'block';
+            
+            document.getElementById('pdf-filename').textContent = file.name;
+            const sizeKB = (file.size / 1024).toFixed(1);
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('pdf-filesize').textContent = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+        }
+
+        function clearPDFSelection() {
+            pdfFile = null;
+            document.getElementById('pdf-file-input').value = "";
+            document.getElementById('pdf-upload-zone').style.display = 'flex';
+            document.getElementById('pdf-info-card').style.display = 'none';
+            if (pdfAudioEl) {
+                pdfAudioEl.pause();
+                URL.revokeObjectURL(pdfAudioEl.src);
+                pdfAudioEl = null;
+            }
+            document.getElementById('pdf-playback-bar').style.display = 'none';
+        }
+
+        async function generatePDFtoAudio() {
+            if (!pdfFile) { alert('Please upload a PDF file first.'); return; }
+            
+            const btn = document.getElementById('pdf-generate-btn');
+            const voice = document.getElementById('pdf-voice-select').value;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Converting PDF...';
+
+            const formData = new FormData();
+            formData.append('file', pdfFile);
+            formData.append('voice', voice);
+
+            try {
+                const response = await fetch('/api/pdf-to-audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errInfo = await response.json();
+                    throw new Error(errInfo.detail || 'Failed to generate audiobook');
+                }
+
+                const blob = await response.blob();
+                pdfAudioBlob = blob;
+                if (window.saveToHistory) window.saveToHistory('pdf', pdfFile.name, pdfAudioBlob, { voice });
+
+                if (pdfAudioEl) {
+                    pdfAudioEl.pause();
+                    URL.revokeObjectURL(pdfAudioEl.src);
+                }
+                pdfAudioEl = new Audio(URL.createObjectURL(blob));
+
+                pdfAudioEl.addEventListener('timeupdate', () => {
+                    document.getElementById('pdf-audio-time').textContent = formatTime(pdfAudioEl.currentTime) + ' / ' + formatTime(pdfAudioEl.duration || 0);
+                });
+                pdfAudioEl.addEventListener('loadedmetadata', () => {
+                    document.getElementById('pdf-audio-time').textContent = '0:00 / ' + formatTime(pdfAudioEl.duration);
+                });
+
+                document.getElementById('pdf-playback-bar').style.display = 'flex';
+            } catch (err) {
+                console.error(err);
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-headphones"></i> Generate Audiobook';
+            }
+        }
+
+        function playPDFAudio(event) {
+            event.stopPropagation();
+            if (!pdfAudioEl) return;
+            const icon = document.getElementById('pdf-audio-play-icon');
+            if (pdfAudioEl.paused) {
+                pdfAudioEl.play();
+                icon.classList.replace('fa-play', 'fa-pause');
+                pdfAudioEl.onended = () => icon.classList.replace('fa-pause', 'fa-play');
+            } else {
+                pdfAudioEl.pause();
+                icon.classList.replace('fa-pause', 'fa-play');
+            }
+        }
+
+        function downloadPDFAudio() {
+            if (!pdfAudioBlob) return;
+            const url = URL.createObjectURL(pdfAudioBlob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'audiobook_' + (pdfFile ? pdfFile.name.replace('.pdf', '') : 'output') + '.mp3';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url) }, 100);
         }
     </script>
 </body>
