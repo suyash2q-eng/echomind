@@ -5,16 +5,33 @@ import sys
 import shutil
 
 # Dictionary mapping language codes to Vosk model URLs
+# Note: Marathi (mr) and Sanskrit (sa) do not have official Vosk models.
+#       The backend will fall back to the Hindi (hi) model for these languages.
 MODELS = {
     "en": {
         "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
         "zip_name": "vosk-model-small-en.zip",
         "folder_name": "vosk-model-small-en-us-0.15"
     },
+    "en-in": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip",
+        "zip_name": "vosk-model-small-en-in.zip",
+        "folder_name": "vosk-model-small-en-in-0.4"
+    },
     "hi": {
         "url": "https://alphacephei.com/vosk/models/vosk-model-small-hi-0.22.zip",
         "zip_name": "vosk-model-small-hi.zip",
         "folder_name": "vosk-model-small-hi-0.22"
+    },
+    "gu": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-gu-0.42.zip",
+        "zip_name": "vosk-model-small-gu.zip",
+        "folder_name": "vosk-model-small-gu-0.42"
+    },
+    "te": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-te-0.42.zip",
+        "zip_name": "vosk-model-small-te.zip",
+        "folder_name": "vosk-model-small-te-0.42"
     },
     "es": {
         "url": "https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip",
@@ -26,11 +43,43 @@ MODELS = {
         "zip_name": "vosk-model-small-fr.zip",
         "folder_name": "vosk-model-small-fr-0.22"
     },
+    "de": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip",
+        "zip_name": "vosk-model-small-de.zip",
+        "folder_name": "vosk-model-small-de-0.15"
+    },
+    "it": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-it-0.22.zip",
+        "zip_name": "vosk-model-small-it.zip",
+        "folder_name": "vosk-model-small-it-0.22"
+    },
+    "pt": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip",
+        "zip_name": "vosk-model-small-pt.zip",
+        "folder_name": "vosk-model-small-pt-0.3"
+    },
+    "ru": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip",
+        "zip_name": "vosk-model-small-ru.zip",
+        "folder_name": "vosk-model-small-ru-0.22"
+    },
+    "cn": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip",
+        "zip_name": "vosk-model-small-cn.zip",
+        "folder_name": "vosk-model-small-cn-0.22"
+    },
     "ja": {
         "url": "https://alphacephei.com/vosk/models/vosk-model-small-ja-0.22.zip",
         "zip_name": "vosk-model-small-ja.zip",
         "folder_name": "vosk-model-small-ja-0.22"
+    },
+    "ko": {
+        "url": "https://alphacephei.com/vosk/models/vosk-model-small-ko-0.22.zip",
+        "zip_name": "vosk-model-small-ko.zip",
+        "folder_name": "vosk-model-small-ko-0.22"
     }
+    # Marathi (mr) and Sanskrit (sa): No official Vosk models available.
+    # The backend (main.py) will use the Hindi model as a fallback for these.
 }
 
 BASE_MODEL_DIR = "models"
@@ -38,6 +87,7 @@ os.makedirs(BASE_MODEL_DIR, exist_ok=True)
 
 def download_progress(count, block_size, total_size):
     percent = int(count * block_size * 100 / total_size)
+    percent = min(percent, 100)
     sys.stdout.write(f"\rDownloading... {percent}%")
     sys.stdout.flush()
 
@@ -71,3 +121,4 @@ for lang_code, model_info in MODELS.items():
         print(f"Model for {lang_code.upper()} already exists. Skipping.")
 
 print("\nAll downloads complete!")
+print("\nNote: Marathi (mr) and Sanskrit (sa) use the Hindi (hi) model as a fallback.")
