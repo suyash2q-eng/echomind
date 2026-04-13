@@ -66,9 +66,25 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            position: relative;
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             transition: background-color .3s, color .3s
+        }
+
+        /* Utility for Views */
+        .view-section { display: none; min-height: 100vh; position: absolute; width: 100%; left: 0; top: 0; }
+        .view-section.active { display: flex; flex-direction: column; animation: fadeIn 0.5s ease-out; }
+        
+        /* Landing Page Specifics */
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            background: var(--overlay-bg);
+            border-bottom: 1px solid var(--border);
+            position: fixed; top: 0; width: 100%; z-index: 100;
+        }
+        .hero-gradient {
+            background: radial-gradient(circle at 50% 50%, rgba(151, 123, 183, 0.1) 0%, transparent 70%);
         }
 
         #intro-overlay {
@@ -1142,6 +1158,70 @@
 </head>
 
 <body>
+    <!-- 1. LANDING PAGE VIEW -->
+    <section id="view-landing" class="view-section active">
+        <nav class="glass-nav px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-black text-[var(--accent)]">EchoMind</div>
+            <div class="hidden md:flex gap-8 text-sm font-semibold">
+                <a href="#features" class="hover:text-[var(--accent)] transition-colors">Features</a>
+                <a href="#about" class="hover:text-[var(--accent)] transition-colors">About</a>
+            </div>
+            <button onclick="navigateTo('view-auth')" class="bg-[var(--accent)] text-white px-6 py-2 rounded-lg font-bold hover:bg-[var(--accent-hover)] transition-all">Sign In</button>
+        </nav>
+        
+        <main class="pt-32 px-8 max-w-7xl mx-auto hero-gradient">
+            <div class="text-center mb-20">
+                <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight">Transform Voice & Text with <span class="text-[var(--accent)]">EchoMind</span></h1>
+                <p class="text-xl text-[var(--text-secondary)] max-w-2xl mx-auto mb-10">Advanced AI studio for Text-to-Speech, Speech-to-Text, Voice Cloning, and Document Narration.</p>
+                <button onclick="navigateTo('view-auth')" class="bg-[var(--accent)] text-white px-10 py-4 rounded-xl text-lg font-black hover:scale-105 transition-transform shadow-xl shadow-[var(--accent)]/20">Get Started for Free</button>
+            </div>
+            
+            <div id="features" class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+                <div class="bg-[var(--bg-card)] p-8 rounded-3xl border border-[var(--border)] hover:border-[var(--accent)] transition-all group">
+                    <div class="w-12 h-12 bg-[var(--tag-bg)] rounded-xl flex items-center justify-center text-[var(--accent)] mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-keyboard"></i></div>
+                    <h3 class="font-bold text-xl mb-3">TTS Studio</h3>
+                    <p class="text-sm text-[var(--text-secondary)]">Create natural speech from text with high-fidelity neural voices and expressive controls.</p>
+                </div>
+                <div class="bg-[var(--bg-card)] p-8 rounded-3xl border border-[var(--border)] hover:border-[var(--accent)] transition-all group">
+                    <div class="w-12 h-12 bg-[var(--tag-bg)] rounded-xl flex items-center justify-center text-[var(--accent)] mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-microphone"></i></div>
+                    <h3 class="font-bold text-xl mb-3">Live STT</h3>
+                    <p class="text-sm text-[var(--text-secondary)]">Real-time transcription for meetings, lectures, and dictation with multilingual support.</p>
+                </div>
+                <div class="bg-[var(--bg-card)] p-8 rounded-3xl border border-[var(--border)] hover:border-[var(--accent)] transition-all group">
+                    <div class="w-12 h-12 bg-[var(--tag-bg)] rounded-xl flex items-center justify-center text-[var(--accent)] mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-clone"></i></div>
+                    <h3 class="font-bold text-xl mb-3">Voice Clone</h3>
+                    <p class="text-sm text-[var(--text-secondary)]">Clone any voice with just 5 seconds of audio. Powered by Coqui XTTS v2 technology.</p>
+                </div>
+                <div class="bg-[var(--bg-card)] p-8 rounded-3xl border border-[var(--border)] hover:border-[var(--accent)] transition-all group">
+                    <div class="w-12 h-12 bg-[var(--tag-bg)] rounded-xl flex items-center justify-center text-[var(--accent)] mb-6 group-hover:scale-110 transition-transform"><i class="fas fa-file-pdf"></i></div>
+                    <h3 class="font-bold text-xl mb-3">PDF to Audio</h3>
+                    <p class="text-sm text-[var(--text-secondary)]">Turn entire PDF documents into immersive audiobooks for hands-free listening.</p>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- 2. AUTHENTICATION VIEW -->
+    <section id="view-auth" class="view-section bg-[var(--bg-card-alt)] flex items-center justify-center p-6" style="display: none;">
+        <div class="max-w-md w-full bg-[var(--bg-card)] rounded-3xl border border-[var(--border)] p-10 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-[var(--accent)] text-white rounded-2xl flex items-center justify-center text-3xl font-black mx-auto mb-4">E</div>
+                <h2 id="auth-title" class="text-3xl font-black">Welcome Back</h2>
+                <p id="auth-desc" class="text-[var(--text-secondary)] mt-2">Sign in to access your AI voice studio</p>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleDummyAuth(event)" class="space-y-4">
+                <input type="email" id="auth-email" placeholder="Email Address" required class="w-full !mb-0">
+                <input type="password" id="auth-password" placeholder="Password" required class="w-full !mb-0">
+                <button type="submit" id="auth-submit-btn" class="w-full bg-[var(--accent)] text-white py-4 rounded-xl font-bold hover:bg-[var(--accent-hover)] transition-all shadow-lg shadow-[var(--accent)]/20">Sign In</button>
+            </form>
+            
+            <button onclick="navigateTo('view-landing')" class="w-full mt-6 text-xs font-bold text-[var(--muted)] uppercase hover:text-[var(--text-primary)] transition-colors">Back to Landing Page</button>
+        </div>
+    </section>
+
+    <!-- 3. MAIN DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view-section" style="display: none;">
     <div id="intro-overlay">
         <div class="intro-logo">EchoMind</div>
     </div>
@@ -1151,8 +1231,10 @@
                 <div class="logo-text">EchoMind</div>
                 <div class="flex items-center gap-4">
                     <button class="about-btn" onclick="toggleAboutPanel()">About</button>
-                    <button class="login-header-btn" onclick="openModal('login-modal')"
-                        id="header-login-btn">Login</button>
+                    <div id="user-profile" class="flex items-center gap-3 border-l border-[var(--border)] pl-4">
+                         <span id="user-name" class="text-sm font-bold">User</span>
+                         <button id="header-login-btn" onclick="handleLogout()" class="text-xs font-bold text-red-500 hover:bg-red-50 px-2 py-1 rounded">Logout</button>
+                    </div>
                 </div>
             </header>
             <div class="main-workspace" id="main-workspace">
@@ -1217,8 +1299,8 @@
                                 <optgroup label="Hindi">
                                     <option value="hi-IN-SwaraNeural" data-lang="hi" data-initial="S" data-name="Swara"
                                         data-desc="Hindi · Female">Swara (Hindi - Female)</option>
-                                    <option value="hi-IN-MadhurNeural" data-lang="hi" data-initial="M"
-                                        data-name="Madhur" data-desc="Hindi · Male">Madhur (Hindi - Male)</option>
+                                    <option value="hi-IN-MadhurNeural" data-lang="hi" data-initial="M" data-name="Madhur"
+                                        data-desc="Hindi · Male">Madhur (Hindi - Male)</option>
                                 </optgroup>
                                 <optgroup label="Gujarati">
                                     <option value="gu-IN-DhwaniNeural" data-lang="gu" data-initial="D"
@@ -1572,18 +1654,36 @@
                             
                             <label class="block text-[0.75rem] font-bold mb-2 text-[var(--text-primary)]">Narrator Voice</label>
                             <select id="pdf-voice-select" class="mb-5 shadow-sm focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent outline-none transition-all w-full !p-3.5" style="border-radius:12px;background:var(--input-bg);border:1px solid var(--border)">
-                                <optgroup label="English (US)">
-                                    <option value="en-US-AriaNeural">Aria (Female)</option>
-                                    <option value="en-US-GuyNeural">Guy (Male)</option>
-                                    <option value="en-US-JennyNeural">Jenny (Female)</option>
+                                <optgroup label="English">
+                                    <option value="en-US-AriaNeural">Aria (US - Female)</option>
+                                    <option value="en-US-GuyNeural">Guy (US - Male)</option>
+                                    <option value="en-GB-SoniaNeural">Sonia (UK - Female)</option>
+                                    <option value="en-GB-RyanNeural">Ryan (UK - Male)</option>
+                                    <option value="en-IN-NeerjaNeural">Neerja (India - Female)</option>
+                                    <option value="en-IN-PrabhatNeural">Prabhat (India - Male)</option>
                                 </optgroup>
-                                <optgroup label="English (UK)">
-                                    <option value="en-GB-SoniaNeural">Sonia (Female)</option>
-                                    <option value="en-GB-RyanNeural">Ryan (Male)</option>
+                                <optgroup label="Indian Languages">
+                                    <option value="hi-IN-SwaraNeural">Swara (Hindi - Female)</option>
+                                    <option value="hi-IN-MadhurNeural">Madhur (Hindi - Male)</option>
+                                    <option value="gu-IN-DhwaniNeural">Dhwani (Gujarati - Female)</option>
+                                    <option value="gu-IN-NiranjanNeural">Niranjan (Gujarati - Male)</option>
+                                    <option value="te-IN-ShrutiNeural">Shruti (Telugu - Female)</option>
+                                    <option value="te-IN-MohanNeural">Mohan (Telugu - Male)</option>
+                                    <option value="mr-IN-AarohiNeural">Aarohi (Marathi - Female)</option>
+                                    <option value="mr-IN-ManoharNeural">Manohar (Marathi - Male)</option>
+                                    <option value="gTTS-Sanskrit">Prajna (Sanskrit - Female)</option>
+                                    <option value="SanskritMale:hi-IN-MadhurNeural">Ved (Sanskrit - Male)</option>
                                 </optgroup>
-                                <optgroup label="English (India)">
-                                    <option value="en-IN-NeerjaNeural">Neerja (Female)</option>
-                                    <option value="en-IN-PrabhatNeural">Prabhat (Male)</option>
+                                <optgroup label="World Languages">
+                                    <option value="zh-CN-XiaoxiaoNeural">Xiaoxiao (Chinese)</option>
+                                    <option value="ja-JP-NanamiNeural">Nanami (Japanese)</option>
+                                    <option value="ko-KR-SunHiNeural">SunHi (Korean)</option>
+                                    <option value="es-ES-ElviraNeural">Elvira (Spanish)</option>
+                                    <option value="fr-FR-DeniseNeural">Denise (French)</option>
+                                    <option value="de-DE-KatjaNeural">Katja (German)</option>
+                                    <option value="pt-BR-FranciscaNeural">Francisca (Portuguese)</option>
+                                    <option value="ru-RU-SvetlanaNeural">Svetlana (Russian)</option>
+                                    <option value="ar-SA-ZoeNeural">Zoe (Arabic)</option>
                                 </optgroup>
                             </select>
 
@@ -1631,6 +1731,7 @@
             </div>
         </aside>
     </div>
+    </section>
 
     <!-- About Panel -->
     <div class="about-panel" id="about-panel">
@@ -1643,196 +1744,32 @@
             smoothly.</p>
     </div>
 
-    <!-- Login Modal -->
-    <div class="modal-overlay" id="login-modal">
-        <div class="modal-content relative text-center">
-            <button
-                class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors z-10 border border-[var(--border)] rounded bg-[var(--input-bg)] shadow-sm"
-                onclick="closeModal('login-modal')"><i class="fas fa-times"></i></button>
-
-            <div class="relative z-10 flex flex-col items-center mt-2">
-                <div
-                    class="mb-6 w-16 h-16 rounded-xl flex items-center justify-center text-3xl font-black text-white bg-[var(--accent)] border border-white/10">
-                    E</div>
-                <h2
-                    class="text-3xl font-extrabold mb-2 text-[var(--text-primary)] tracking-tight">
-                    Welcome Back</h2>
-                <p class="text-[0.95rem] mb-8 text-[var(--text-secondary)] max-w-[260px] mx-auto leading-relaxed">
-                    Sign in to sync your voices, generated files, and preferences.</p>
-
-                <button id="google-login-btn" class="google-btn">
-                    <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
-                        <path fill="#4285F4"
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                        <path fill="#34A853"
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                        <path fill="#FBBC05"
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                        <path fill="#EA4335"
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                    </svg>
-                    Continue with Google
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        
-        const firebaseConfig = { apiKey: "AIzaSyC2TcF43M-GMLra_CMVr_fY7ZKv7fvkykM", authDomain: "tts-suy.firebaseapp.com", projectId: "tts-suy", storageBucket: "tts-suy.firebasestorage.app", messagingSenderId: "34904240374", appId: "1:34904240374:web:7d6698affc7ecbb003bcd7" };
-        const app = initializeApp(firebaseConfig); 
-        const auth = getAuth(app); 
-        const provider = new GoogleAuthProvider();
-        
-        window.firebaseUser = null;
-        
-        document.getElementById('google-login-btn').onclick = async () => { try { await signInWithPopup(auth, provider); closeModal('login-modal') } catch (e) { console.error("Firebase Auth Error", e) } };
-        
-        onAuthStateChanged(auth, (user) => { 
-            const btn = document.getElementById('header-login-btn'); 
-            if (user) { 
-                window.firebaseUser = user;
-                btn.innerHTML = `Logout (${user.displayName.split(' ')[0]})`; 
-                btn.onclick = () => signOut(auth);
-            } else { 
-                window.firebaseUser = null;
-                btn.innerHTML = 'Login'; 
-                btn.onclick = () => openModal('login-modal');
-            } 
-        });
-    </script>
-
     <script>
-        // Global In-Memory History Database
-        // This array vanishes immediately when the browser is closed.
-        window.sessionHistoryCache = [];
-
-        window.saveToHistory = async (type, text, audioBlob, metadata = {}) => {
-            try {
-                let audioUrl = null;
-                if (audioBlob) {
-                    audioUrl = URL.createObjectURL(audioBlob);
-                }
-                const newEntry = {
-                    id: Math.random().toString(36).substr(2, 9),
-                    type,
-                    text: text || "",
-                    audioUrl,
-                    timestamp: Date.now(),
-                    ...metadata
-                };
-                window.sessionHistoryCache.unshift(newEntry);
-                window.loadHistory();
-            } catch (e) { console.error("Session Save Error:", e); }
-        };
-
-        window.loadHistory = async () => {
-            if (window.renderHistory) {
-                window.renderHistory(window.sessionHistoryCache);
-            }
-        };
-
-        window.deleteHistoryItem = async (docId) => {
-            window.sessionHistoryCache = window.sessionHistoryCache.filter(item => item.id !== docId);
-            window.loadHistory();
-        };
-
-        window.clearHistory = async () => {
-             if (!confirm("Are you sure you want to delete all history? This cannot be undone.")) return;
-             window.sessionHistoryCache = [];
-             window.loadHistory();
-        };
-
-        window.renderHistory = (items) => {
-            const list = document.getElementById('history-list');
-            if (!items || items.length === 0) {
-                list.innerHTML = `<div class="text-center font-bold text-xl mt-12 mb-4" style="color:var(--muted)">No history yet — your TTS, STT, Voice Clone and Translation activity will appear here.</div>`;
-                return;
-            }
-            list.innerHTML = '';
-            items.forEach(doc => {
-                const date = new Date(doc.timestamp).toLocaleString();
-                let badgeColor = 'bg-blue-500';
-                let icon = 'fa-history';
-                let title = 'Generation';
-                let summaryTitle = '';
-                
-                if (doc.type === 'tts') { badgeColor = 'bg-purple-500'; icon = 'fa-keyboard'; title = 'TTS'; summaryTitle = 'Generated audio from this text:'; }
-                if (doc.type === 'stt') { badgeColor = 'bg-green-500'; icon = 'fa-microphone'; title = 'STT'; summaryTitle = 'Transcript created from your audio:'; }
-                if (doc.type === 'voice_clone') { badgeColor = 'bg-orange-500'; icon = 'fa-clone'; title = 'Voice Clone'; summaryTitle = 'Generated cloned audio using voice reference.'; }
-                if (doc.type === 'pdf') { badgeColor = 'bg-red-500'; icon = 'fa-file-pdf'; title = 'PDF to Audio'; summaryTitle = 'Converted PDF document to audiobook.'; }
-                if (doc.type === 'translation') { badgeColor = 'bg-cyan-500'; icon = 'fa-language'; title = 'Translate'; summaryTitle = 'Translated this text:'; }
-                
-                const card = document.createElement('div');
-                card.className = 'history-card flex flex-col gap-3 p-5 rounded-xl relative';
-                card.style.background = 'var(--bg-card-alt)';
-                card.style.border = '1px solid var(--border)';
-                
-                const hasText = doc.text || doc.translatedText;
-                const expandId = 'text-exp-' + doc.id;
-                
-                let html = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="px-2 py-1 rounded text-xs font-bold text-white uppercase tracking-wider ${badgeColor} flex items-center gap-1">
-                                <i class="fas ${icon}"></i> ${title}
-                            </div>
-                            <div class="text-[0.8rem] font-semibold" style="color:var(--muted)">${date}</div>
-                        </div>
-                        <button class="text-red-500 opacity-60 hover:opacity-100 transition-opacity" onclick="window.deleteHistoryItem('${doc.id}')" title="Delete Entry"><i class="fas fa-trash"></i></button>
-                    </div>
-                    <div class="text-[0.9rem] font-medium mt-1" style="color:var(--text-primary)">
-                        ${summaryTitle}
-                    </div>
-                `;
-                
-                if (hasText) {
-                    let displayString = doc.text;
-                    if (doc.type === 'translation' && doc.translatedText) {
-                        displayString = 'Original: ' + doc.text + '\nTranslated: ' + doc.translatedText;
-                    }
-                    html += '<div class="relative bg-black/20 rounded-lg p-3 border border-white/5">' +
-                        '<div id="' + expandId + '" class="text-[0.85rem] leading-relaxed" style="color:var(--text-secondary); max-height:4.5rem; overflow:hidden; white-space:pre-wrap;">' + displayString + '</div>' +
-                        '<button onclick="window.toggleExpand(this)" data-target="' + expandId + '" class="text-xs font-semibold mt-2 flex items-center gap-1" style="color:var(--accent)">Expand &#9660;</button>' +
-                        '</div>';
-                }
-                
-                if (doc.audioUrl) {
-                    html += `
-                        <div class="mt-2 w-full bg-black/40 rounded-lg p-2 flex items-center gap-3">
-                            <audio controls class="w-full" style="height: 32px; border-radius:4px;">
-                                <source src="${doc.audioUrl}" type="audio/mpeg">
-                            </audio>
-                        </div>
-                    `;
-                }
-                
-                card.innerHTML = html;
-                list.appendChild(card);
-            });
-        };
-
-        window.toggleExpand = function(btn) {
-            const targetId = btn.getAttribute('data-target');
-            const el = document.getElementById(targetId);
-            if (!el) return;
-            if (el.style.maxHeight === 'none') {
-                el.style.maxHeight = '4.5rem';
-                btn.innerHTML = 'Expand &#9660;';
-            } else {
-                el.style.maxHeight = 'none';
-                btn.innerHTML = 'Collapse &#9650;';
-            }
-        };
-
-        // === Init ===
         window.addEventListener("load", () => {
             if (localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark'); document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun') }
             setTimeout(() => document.getElementById("intro-overlay").classList.add("hidden"), 1500);
             initWaveform();
         });
+
+        function navigateTo(viewId) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function handleDummyAuth(e) {
+            e.preventDefault();
+            navigateTo('view-dashboard');
+            const email = document.getElementById('auth-email').value;
+            const btn = document.getElementById('header-login-btn');
+            window.firebaseUser = { displayName: email.split('@')[0], email: email };
+            btn.innerHTML = `Logout (${window.firebaseUser.displayName})`; 
+            btn.onclick = () => {
+                window.firebaseUser = null;
+                btn.innerHTML = 'Logout';
+                navigateTo('view-landing');
+            };
+        }
 
         function openModal(id) { document.getElementById(id).style.display = "flex" }
         function closeModal(id) { document.getElementById(id).style.display = "none" }
@@ -2592,6 +2529,91 @@
             a.click();
             setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url) }, 100);
         }
+    </script>
+    
+    <script type="module">
+        /* FIREBASE CONFIG & AUTH */
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        
+        const firebaseConfig = { apiKey: "AIzaSyC2TcF43M-GMLra_CMVr_fY7ZKv7fvkykM", authDomain: "tts-suy.firebaseapp.com", projectId: "tts-suy", storageBucket: "tts-suy.firebasestorage.app", messagingSenderId: "34904240374", appId: "1:34904240374:web:7d6698affc7ecbb003bcd7" };
+        const app = initializeApp(firebaseConfig); 
+        const auth = getAuth(app); 
+        const provider = new GoogleAuthProvider();
+
+        /* ROUTING */
+        window.navigateTo = (viewId) => {
+            document.querySelectorAll('.view-section').forEach(v => {
+                v.classList.remove('active');
+                v.style.display = 'none';
+            });
+            const target = document.getElementById(viewId);
+            target.classList.add('active');
+            target.style.display = '';
+            window.scrollTo(0,0);
+            
+            // Set background for auth view
+            if (viewId === 'view-auth') {
+                document.body.style.background = 'var(--bg-card-alt)';
+            } else {
+                document.body.style.background = 'var(--bg-page)';
+            }
+            
+            // Initialize waveform when dashboard becomes active
+            if (viewId === 'view-dashboard') {
+                if (document.getElementById('waveform').children.length === 0) {
+                    initWaveform();
+                }
+                setTimeout(() => document.getElementById("intro-overlay").classList.add("hidden"), 500);
+            }
+        };
+
+        /* AUTH LOGIC */
+        let isLoginMode = true;
+        window.toggleAuthMode = () => {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').textContent = isLoginMode ? 'Welcome Back' : 'Create Account';
+            document.getElementById('auth-desc').textContent = isLoginMode ? 'Sign in to access your AI voice studio' : 'Start your voice journey today';
+            document.getElementById('auth-submit-btn').textContent = isLoginMode ? 'Sign In' : 'Sign Up';
+            document.getElementById('auth-toggle-text').textContent = isLoginMode ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('auth-toggle-btn').textContent = isLoginMode ? 'Create Account' : 'Sign In';
+        };
+
+        window.handleGoogleSignIn = async () => {
+            try { await signInWithPopup(auth, provider); } catch (e) { console.error(e); }
+        };
+
+        window.handleEmailAuth = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            
+            if (!email || !password) {
+                alert('Please enter both email and password');
+                return;
+            }
+            
+            // Test login - accept any email/password (no Firebase)
+            const mockUser = { displayName: email.split('@')[0], email: email };
+            window.firebaseUser = mockUser;
+            document.getElementById('user-name').textContent = mockUser.displayName;
+            navigateTo('view-dashboard');
+        };
+
+        window.handleLogout = () => {
+            window.firebaseUser = null;
+            document.getElementById('user-name').textContent = 'User';
+            navigateTo('view-landing');
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('user-name').textContent = user.displayName || user.email.split('@')[0];
+                navigateTo('view-dashboard');
+            } else {
+                navigateTo('view-landing');
+            }
+        });
     </script>
 </body>
 

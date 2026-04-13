@@ -14,10 +14,47 @@ import edge_tts
 from vosk import Model, KaldiRecognizer
 import imageio_ffmpeg
 import subprocess
-from fastapi.middleware.cors import CORSMiddleware # New import
-import shutil # New import
+from fastapi.middleware.cors import CORSMiddleware
+import shutil
+import urllib.request
+import urllib.parse
 
 app = FastAPI()
+
+def chunked_translate(text: str, target_lang: str) -> str:
+    if not text.strip() or target_lang == 'en':
+        return text
+
+    chunk_size = 3000
+    chunks = []
+    current_idx = 0
+    while current_idx < len(text):
+        end_idx = current_idx + chunk_size
+        if end_idx < len(text):
+            safe_end = text.rfind(' ', current_idx, end_idx)
+            if safe_end != -1 and safe_end > current_idx:
+                end_idx = safe_end
+        chunks.append(text[current_idx:end_idx])
+        current_idx = end_idx
+
+    translated_text = ""
+    for chunk in chunks:
+        if not chunk.strip():
+            continue
+        try:
+            encoded_text = urllib.parse.quote(chunk)
+            url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={target_lang}&dt=t&q={encoded_text}"
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            response = urllib.request.urlopen(req)
+            data = json.loads(response.read().decode('utf-8'))
+            for item in data[0]:
+                translated_text += item[0]
+        except Exception as e:
+            print("Translation chunk error:", e)
+            translated_text += chunk
+            
+    return translated_text
+
 
 # Explicitly inject venv/Scripts into PATH so all nested ML packages find ffmpeg automatically
 import sys, os
@@ -284,8 +321,27 @@ async def generate_pdf_audiobook(
     if len(extracted_text) > 100000:
         extracted_text = extracted_text[:100000]
 
+    # Translate text if target language is not English
+    target_lang = "en"
+    edge_voice = voice  # resolved edge-tts voice name
+
+    if voice == "gTTS-Sanskrit" or "Sanskrit" in voice:
+        target_lang = "sa"
+        edge_voice = "hi-IN-SwaraNeural"  # Hindi female — best match for Sanskrit
+    elif ":" in voice:
+        # Format  "lang:VoiceName"
+        target_lang = "sa" if "Sanskrit" in voice else voice.split(":")[0]
+        edge_voice = voice.split(":")[1]
+    elif "-" in voice:
+        # Standard edge-tts voices like "hi-IN-MadhurNeural"
+        target_lang = voice.split("-")[0]
+        edge_voice = voice
+
+    print(f"[PDF-to-Audio] voice={voice} -> edge_voice={edge_voice}, target_lang={target_lang}")
+    extracted_text = chunked_translate(extracted_text, target_lang)
+
     try:
-        communicate = edge_tts.Communicate(extracted_text, voice)
+        communicate = edge_tts.Communicate(extracted_text, edge_voice)
         await communicate.save(mp3_path)
     except Exception as e:
         if os.path.exists(pdf_path): os.remove(pdf_path)
