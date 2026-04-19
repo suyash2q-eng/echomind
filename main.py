@@ -1,4 +1,15 @@
 import os
+import sys
+
+# Fix Windows console encoding — prevents UnicodeEncodeError with non-Latin scripts
+# Must be set BEFORE any I/O happens
+os.environ["PYTHONIOENCODING"] = "utf-8"
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
 
 # Auto-accept Coqui XTTS v2 CPML license (non-commercial)
 # This prevents the interactive prompt from blocking the server
@@ -144,8 +155,6 @@ async def generate_tts(req: TTSRequest):
 
     return StreamingResponse(iterfile(), media_type="audio/wav")
 
-    return StreamingResponse(iterfile(), media_type="audio/wav")
-
 from fastapi import UploadFile, File, Form, HTTPException
 
 # Global XTTS v2 model instance (loaded once)
@@ -164,14 +173,44 @@ XTTS_LANG_FALLBACK = {
     "mr": "hi",     # Marathi → Hindi
     "sa": "hi",     # Sanskrit → Hindi
     "en-in": "en",  # English India → English
+    "ta": "hi",     # Tamil → Hindi fallback
+    "ta-in": "hi",  # Tamil India
+    "kn": "hi",     # Kannada → Hindi fallback
+    "bn": "hi",     # Bengali → Hindi fallback
+    "ml": "hi",     # Malayalam → Hindi fallback
+    "pa": "hi",     # Punjabi → Hindi fallback
+    "or": "hi",     # Odia → Hindi fallback
+    "as": "hi",     # Assamese → Hindi fallback
+    "zh": "zh-cn",  # Chinese → zh-cn
+    "pl": "pl",     # Polish (directly supported)
+    "tr": "tr",     # Turkish (directly supported)
+    "ru": "ru",     # Russian (directly supported)
+    "nl": "nl",     # Dutch (directly supported)
+    "cs": "cs",     # Czech (directly supported)
+    "ar": "ar",     # Arabic (directly supported)
+    "ja": "ja",     # Japanese (directly supported)
+    "ko": "ko",     # Korean (directly supported)
+    "hu": "hu",     # Hungarian (directly supported)
 }
 
 def get_xtts_lang(lang: str) -> str:
     """Resolve language code to one XTTS v2 supports."""
     lang = lang.strip().lower()
+    
+    # Handle Hinglish (mixed Hindi + English) - use Hindi
+    if lang == "hinglish" or "hinglish" in lang:
+        return "hi"
+    
+    # Direct support
     if lang in XTTS_SUPPORTED_LANGS:
         return lang
-    return XTTS_LANG_FALLBACK.get(lang, "en")
+    
+    # Check fallback mapping
+    if lang in XTTS_LANG_FALLBACK:
+        return XTTS_LANG_FALLBACK[lang]
+    
+    # Default to English if not recognized
+    return "en"
 
 def get_xtts_model():
     global xtts_model
@@ -215,7 +254,9 @@ async def generate_voice_clone(
     try:
         model = get_xtts_model()
         resolved_lang = get_xtts_lang(lang)
-        print(f"[XTTS v2] Cloning voice: lang={lang}→{resolved_lang}, text={text[:60]}...")
+        # Safe logging: use repr() to avoid Windows cp1252 encoding crashes with non-Latin text
+        safe_text = repr(text[:60])
+        print(f"[XTTS v2] Cloning voice: lang={lang}->{resolved_lang}, text={safe_text}...")
         model.tts_to_file(
             text=text,
             speaker_wav=upload_path,
@@ -225,8 +266,9 @@ async def generate_voice_clone(
         
     except Exception as e:
         import traceback
-        with open("error.log", "w") as errf:
+        with open("error.log", "w", encoding="utf-8") as errf:
             traceback.print_exc(file=errf)
+        print(f"[XTTS v2] ERROR: {e}")
         if os.path.exists(upload_path): os.remove(upload_path)
         raise HTTPException(status_code=500, detail=f"Voice cloning failed: {e}")
 
