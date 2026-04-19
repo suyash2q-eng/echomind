@@ -193,6 +193,35 @@ XTTS_LANG_FALLBACK = {
     "hu": "hu",     # Hungarian (directly supported)
 }
 
+def transliterate_to_devanagari(text: str, source_lang: str) -> str:
+    """Transliterate Indian language scripts to Devanagari so XTTS v2 Hindi model can read them."""
+    try:
+        from indic_transliteration import sanscript
+        from indic_transliteration.sanscript import transliterate
+
+        SCRIPT_MAP = {
+            "gu": sanscript.GUJARATI,
+            "te": sanscript.TELUGU,
+            "mr": sanscript.DEVANAGARI,  # Marathi already uses Devanagari
+            "sa": sanscript.DEVANAGARI,  # Sanskrit already uses Devanagari
+            "ta": sanscript.TAMIL,
+            "kn": sanscript.KANNADA,
+            "bn": sanscript.BENGALI,
+            "ml": sanscript.MALAYALAM,
+            "pa": sanscript.GURMUKHI,
+            "or": sanscript.ORIYA,
+            "as": sanscript.BENGALI,     # Assamese uses Bengali script
+        }
+
+        source_script = SCRIPT_MAP.get(source_lang)
+        if source_script and source_script != sanscript.DEVANAGARI:
+            result = transliterate(text, source_script, sanscript.DEVANAGARI)
+            print(f"[Transliterate] {source_lang}: {repr(text[:40])} → {repr(result[:40])}")
+            return result
+    except Exception as e:
+        print(f"[Transliterate] Warning: {e}, using original text")
+    return text
+
 def get_xtts_lang(lang: str) -> str:
     """Resolve language code to one XTTS v2 supports."""
     lang = lang.strip().lower()
@@ -254,11 +283,17 @@ async def generate_voice_clone(
     try:
         model = get_xtts_model()
         resolved_lang = get_xtts_lang(lang)
+        
+        # Transliterate non-Devanagari Indian scripts so XTTS v2 Hindi model can read them
+        synth_text = text
+        if resolved_lang == "hi" and lang not in ("hi", "hinglish"):
+            synth_text = transliterate_to_devanagari(text, lang)
+        
         # Safe logging: use repr() to avoid Windows cp1252 encoding crashes with non-Latin text
-        safe_text = repr(text[:60])
+        safe_text = repr(synth_text[:60])
         print(f"[XTTS v2] Cloning voice: lang={lang}->{resolved_lang}, text={safe_text}...")
         model.tts_to_file(
-            text=text,
+            text=synth_text,
             speaker_wav=upload_path,
             language=resolved_lang,
             file_path=output_path
@@ -405,4 +440,4 @@ async def generate_pdf_audiobook(
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
